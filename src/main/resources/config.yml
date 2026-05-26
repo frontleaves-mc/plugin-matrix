@@ -1,0 +1,23 @@
+# Matrix Telemetry 配置
+
+grpc:
+  # 服务器名称标识（用于后端区分不同 MC 服务器）
+  server-name: "survival"
+
+telemetry:
+  # TelemetryTick 心跳快照上报间隔（单位：tick，20 tick = 1 秒）
+  # 建议 20-40 tick（1-2 秒）
+  tick-interval-ticks: 20
+
+  # 事件开关（控制各类事件是否上报）
+  events:
+    # 连接事件（PlayerJoin / PlayerQuit）— 必须开启
+    connection: true
+    # 方块事件（BlockBreak / BlockPlace）
+    block: true
+    # 战斗事件（EntityKill / EntityDamage / PlayerDamage / PlayerDeath）
+    combat: true
+    # 物品事件（ItemDrop / ItemPickup / InventoryAction）
+    item: true
+    # 行为事件（Chat / Command / Toggle / Teleport / Respawn / GameModeChange）
+    behavior: true

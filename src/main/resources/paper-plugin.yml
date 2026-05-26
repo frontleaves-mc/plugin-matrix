@@ -1,0 +1,17 @@
+name: matrix
+description: Matrix Telemetry - 玩家行为遥测数据采集插件
+prefix: FLMX
+version: '${version}'
+
+main: com.frontleaves.plugins.matrix.MatrixTelemetryPlugin
+api-version: '1.21.1'
+load: POSTWORLD
+
+dependencies:
+  server:
+    frontleaves-lib:
+      required: true
+      load: BEFORE
+
+authors: [ xiao_lfeng ]
+website: https://www.frontleaves.com
