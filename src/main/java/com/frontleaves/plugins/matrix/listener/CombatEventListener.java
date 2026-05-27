@@ -154,6 +154,7 @@ public class CombatEventListener implements Listener {
                                 .setPlayerUuid(builder.uuid(damagerPlayer))
                                 .setPlayerName(damagerPlayer.getName())
                                 .setEntityType(targetEntity.getType().name())
+                                .setEntityId(targetEntity.getEntityId())
                                 .setDamage(event.getDamage())
                                 .setFinalDamage(event.getFinalDamage())
                                 .setDamageCause(event.getCause().name())

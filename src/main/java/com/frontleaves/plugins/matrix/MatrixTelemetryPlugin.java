@@ -189,10 +189,12 @@ public final class MatrixTelemetryPlugin extends JavaPlugin {
         var blockType = location.getBlock().getType();
 
         // 判断是否在岩浆中
-        boolean isInLava = blockType == Material.LAVA;
+        boolean isInLava = blockType.name().contains("LAVA");
+        var headBlockType = location.clone().add(0, 1, 0).getBlock().getType();
 
         // 判断是否在攀爬（梯子或藤蔓）
-        boolean isClimbing = blockType.name().contains("LADDER") || blockType.name().contains("VINE");
+        boolean isClimbing = blockType.name().contains("LADDER") || blockType.name().contains("VINE")
+                || headBlockType.name().contains("LADDER") || headBlockType.name().contains("VINE");
 
         // 收集活跃药水效果
         var activeEffects = player.getActivePotionEffects().stream()
