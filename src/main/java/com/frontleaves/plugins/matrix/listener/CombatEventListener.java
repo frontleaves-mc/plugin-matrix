@@ -47,22 +47,18 @@ public class CombatEventListener implements Listener {
         var entity = event.getEntity();
         var builder = plugin.getProtoBuilder();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setEntityKill(MatrixTelemetryProto.EntityKillEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(killer))
-                                .setPlayerName(killer.getName())
-                                .setEntityType(entity.getType().name())
-                                .setEntityName(entity.getName())
-                                .setWorldName(entity.getWorld().getName())
-                                .setEntityX(entity.getLocation().getX())
-                                .setEntityY(entity.getLocation().getY())
-                                .setEntityZ(entity.getLocation().getZ())
-                                .setExpDropped(event.getDroppedExp())
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
-        );
+        plugin.getEventBuffer().addEntityKill(MatrixTelemetryProto.EntityKillEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(killer))
+                .setPlayerName(killer.getName())
+                .setEntityType(entity.getType().name())
+                .setEntityName(entity.getName())
+                .setWorldName(entity.getWorld().getName())
+                .setEntityX(entity.getLocation().getX())
+                .setEntityY(entity.getLocation().getY())
+                .setEntityZ(entity.getLocation().getZ())
+                .setExpDropped(event.getDroppedExp())
+                .setTimestamp(builder.currentTimestamp())
+                .build());
     }
 
     // ── Handler 2: 实体伤害事件 → entity_damage / player_damage 路由 ──────
@@ -111,27 +107,23 @@ public class CombatEventListener implements Listener {
         var loc = player.getLocation();
         var builder = plugin.getProtoBuilder();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setPlayerDeath(MatrixTelemetryProto.PlayerDeathEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(player))
-                                .setPlayerName(player.getName())
-                                .setDeathMessage(event.getDeathMessage())
-                                .setDeathCause(player.getLastDamageCause() != null
-                                        ? player.getLastDamageCause().getCause().name()
-                                        : "UNKNOWN")
-                                .setKillerName(player.getKiller() != null
-                                        ? player.getKiller().getName()
-                                        : "")
-                                .setPosX(loc.getX())
-                                .setPosY(loc.getY())
-                                .setPosZ(loc.getZ())
-                                .setKeepInventory(event.getKeepInventory())
-                                .setDroppedExp(event.getDroppedExp())
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
-        );
+        plugin.getEventBuffer().addPlayerDeath(MatrixTelemetryProto.PlayerDeathEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(player))
+                .setPlayerName(player.getName())
+                .setDeathMessage(event.getDeathMessage())
+                .setDeathCause(player.getLastDamageCause() != null
+                        ? player.getLastDamageCause().getCause().name()
+                        : "UNKNOWN")
+                .setKillerName(player.getKiller() != null
+                        ? player.getKiller().getName()
+                        : "")
+                .setPosX(loc.getX())
+                .setPosY(loc.getY())
+                .setPosZ(loc.getZ())
+                .setKeepInventory(event.getKeepInventory())
+                .setDroppedExp(event.getDroppedExp())
+                .setTimestamp(builder.currentTimestamp())
+                .build());
     }
 
     // ── 私有辅助方法 ──────────────────────────────────────────────────────
@@ -148,28 +140,24 @@ public class CombatEventListener implements Listener {
         var entityLoc = targetEntity.getLocation();
         var playerLoc = damagerPlayer.getLocation();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setEntityDamage(MatrixTelemetryProto.EntityDamageEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(damagerPlayer))
-                                .setPlayerName(damagerPlayer.getName())
-                                .setEntityType(targetEntity.getType().name())
-                                .setEntityId(targetEntity.getEntityId())
-                                .setDamage(event.getDamage())
-                                .setFinalDamage(event.getFinalDamage())
-                                .setDamageCause(event.getCause().name())
-                                .setEntityX(entityLoc.getX())
-                                .setEntityY(entityLoc.getY())
-                                .setEntityZ(entityLoc.getZ())
-                                .setPlayerX(playerLoc.getX())
-                                .setPlayerY(playerLoc.getY())
-                                .setPlayerZ(playerLoc.getZ())
-                                .setPlayerYaw(playerLoc.getYaw())
-                                .setPlayerPitch(playerLoc.getPitch())
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
-        );
+        plugin.getEventBuffer().addEntityDamage(MatrixTelemetryProto.EntityDamageEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(damagerPlayer))
+                .setPlayerName(damagerPlayer.getName())
+                .setEntityType(targetEntity.getType().name())
+                .setEntityId(targetEntity.getEntityId())
+                .setDamage(event.getDamage())
+                .setFinalDamage(event.getFinalDamage())
+                .setDamageCause(event.getCause().name())
+                .setEntityX(entityLoc.getX())
+                .setEntityY(entityLoc.getY())
+                .setEntityZ(entityLoc.getZ())
+                .setPlayerX(playerLoc.getX())
+                .setPlayerY(playerLoc.getY())
+                .setPlayerZ(playerLoc.getZ())
+                .setPlayerYaw(playerLoc.getYaw())
+                .setPlayerPitch(playerLoc.getPitch())
+                .setTimestamp(builder.currentTimestamp())
+                .build());
     }
 
     /**
@@ -182,21 +170,17 @@ public class CombatEventListener implements Listener {
     ) {
         var builder = plugin.getProtoBuilder();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setPlayerDamage(MatrixTelemetryProto.PlayerDamageEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(targetPlayer))
-                                .setPlayerName(targetPlayer.getName())
-                                .setDamage(event.getDamage())
-                                .setFinalDamage(event.getFinalDamage())
-                                .setDamageCause(event.getCause().name())
-                                .setDamagerType("PLAYER")
-                                .setDamagerName(damagerPlayer.getName())
-                                .setHealthRemaining((double) ((float) targetPlayer.getHealth() - (float) event.getFinalDamage()))
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
-        );
+        plugin.getEventBuffer().addPlayerDamage(MatrixTelemetryProto.PlayerDamageEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(targetPlayer))
+                .setPlayerName(targetPlayer.getName())
+                .setDamage(event.getDamage())
+                .setFinalDamage(event.getFinalDamage())
+                .setDamageCause(event.getCause().name())
+                .setDamagerType("PLAYER")
+                .setDamagerName(damagerPlayer.getName())
+                .setHealthRemaining((double) ((float) targetPlayer.getHealth() - (float) event.getFinalDamage()))
+                .setTimestamp(builder.currentTimestamp())
+                .build());
     }
 
     /**
@@ -209,22 +193,18 @@ public class CombatEventListener implements Listener {
         var builder = plugin.getProtoBuilder();
         var damager = event.getDamager();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setPlayerDamage(MatrixTelemetryProto.PlayerDamageEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(targetPlayer))
-                                .setPlayerName(targetPlayer.getName())
-                                .setDamage(event.getDamage())
-                                .setFinalDamage(event.getFinalDamage())
-                                .setDamageCause(event.getCause().name())
-                                .setDamagerType(damager.getType().name())
-                                .setDamagerName(damager instanceof LivingEntity le
-                                        ? le.getName()
-                                        : damager.getType().name())
-                                .setHealthRemaining((double) ((float) targetPlayer.getHealth() - (float) event.getFinalDamage()))
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
-        );
+        plugin.getEventBuffer().addPlayerDamage(MatrixTelemetryProto.PlayerDamageEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(targetPlayer))
+                .setPlayerName(targetPlayer.getName())
+                .setDamage(event.getDamage())
+                .setFinalDamage(event.getFinalDamage())
+                .setDamageCause(event.getCause().name())
+                .setDamagerType(damager.getType().name())
+                .setDamagerName(damager instanceof LivingEntity le
+                        ? le.getName()
+                        : damager.getType().name())
+                .setHealthRemaining((double) ((float) targetPlayer.getHealth() - (float) event.getFinalDamage()))
+                .setTimestamp(builder.currentTimestamp())
+                .build());
     }
 }

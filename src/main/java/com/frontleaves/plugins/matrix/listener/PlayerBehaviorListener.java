@@ -40,16 +40,12 @@ public class PlayerBehaviorListener implements Listener {
         var builder = plugin.getProtoBuilder();
         String message = PlainTextComponentSerializer.plainText().serialize(event.message());
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setPlayerChat(MatrixTelemetryProto.PlayerChatEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(player))
-                                .setPlayerName(player.getName())
-                                .setMessage(message)
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
-        );
+        plugin.getEventBuffer().addPlayerChat(MatrixTelemetryProto.PlayerChatEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(player))
+                .setPlayerName(player.getName())
+                .setMessage(message)
+                .setTimestamp(builder.currentTimestamp())
+                .build());
     }
 
     // ═══════════════════════════════════════
@@ -64,16 +60,12 @@ public class PlayerBehaviorListener implements Listener {
         var player = event.getPlayer();
         var builder = plugin.getProtoBuilder();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setPlayerCommand(MatrixTelemetryProto.PlayerCommandEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(player))
-                                .setPlayerName(player.getName())
-                                .setCommand(event.getMessage())
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
-        );
+        plugin.getEventBuffer().addPlayerCommand(MatrixTelemetryProto.PlayerCommandEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(player))
+                .setPlayerName(player.getName())
+                .setCommand(event.getMessage())
+                .setTimestamp(builder.currentTimestamp())
+                .build());
     }
 
     // ═══════════════════════════════════════
@@ -88,17 +80,13 @@ public class PlayerBehaviorListener implements Listener {
         var player = event.getPlayer();
         var builder = plugin.getProtoBuilder();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setPlayerToggle(MatrixTelemetryProto.PlayerToggleEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(player))
-                                .setPlayerName(player.getName())
-                                .setToggleType("SNEAK")
-                                .setIsEnabled(event.isSneaking())
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
-        );
+        plugin.getEventBuffer().addPlayerToggle(MatrixTelemetryProto.PlayerToggleEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(player))
+                .setPlayerName(player.getName())
+                .setToggleType("SNEAK")
+                .setIsEnabled(event.isSneaking())
+                .setTimestamp(builder.currentTimestamp())
+                .build());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -109,17 +97,13 @@ public class PlayerBehaviorListener implements Listener {
         var player = event.getPlayer();
         var builder = plugin.getProtoBuilder();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setPlayerToggle(MatrixTelemetryProto.PlayerToggleEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(player))
-                                .setPlayerName(player.getName())
-                                .setToggleType("FLIGHT")
-                                .setIsEnabled(event.isFlying())
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
-        );
+        plugin.getEventBuffer().addPlayerToggle(MatrixTelemetryProto.PlayerToggleEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(player))
+                .setPlayerName(player.getName())
+                .setToggleType("FLIGHT")
+                .setIsEnabled(event.isFlying())
+                .setTimestamp(builder.currentTimestamp())
+                .build());
     }
 
     // ═══════════════════════════════════════
@@ -136,24 +120,20 @@ public class PlayerBehaviorListener implements Listener {
         var from = event.getFrom();
         var to = event.getTo();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setTeleport(MatrixTelemetryProto.PlayerTeleportEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(player))
-                                .setPlayerName(player.getName())
-                                .setCause(event.getCause().name())
-                                .setFromWorld(from.getWorld().getName())
-                                .setFromX(from.getX())
-                                .setFromY(from.getY())
-                                .setFromZ(from.getZ())
-                                .setToWorld(to.getWorld().getName())
-                                .setToX(to.getX())
-                                .setToY(to.getY())
-                                .setToZ(to.getZ())
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
-        );
+        plugin.getEventBuffer().addTeleport(MatrixTelemetryProto.PlayerTeleportEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(player))
+                .setPlayerName(player.getName())
+                .setCause(event.getCause().name())
+                .setFromWorld(from.getWorld().getName())
+                .setFromX(from.getX())
+                .setFromY(from.getY())
+                .setFromZ(from.getZ())
+                .setToWorld(to.getWorld().getName())
+                .setToX(to.getX())
+                .setToY(to.getY())
+                .setToZ(to.getZ())
+                .setTimestamp(builder.currentTimestamp())
+                .build());
     }
 
     // ═══════════════════════════════════════
@@ -169,20 +149,16 @@ public class PlayerBehaviorListener implements Listener {
         var builder = plugin.getProtoBuilder();
         var location = event.getRespawnLocation();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setRespawn(MatrixTelemetryProto.PlayerRespawnEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(player))
-                                .setPlayerName(player.getName())
-                                .setWorldName(location.getWorld().getName())
-                                .setPosX(location.getX())
-                                .setPosY(location.getY())
-                                .setPosZ(location.getZ())
-                                .setRespawnReason("")
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
-        );
+        plugin.getEventBuffer().addRespawn(MatrixTelemetryProto.PlayerRespawnEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(player))
+                .setPlayerName(player.getName())
+                .setWorldName(location.getWorld().getName())
+                .setPosX(location.getX())
+                .setPosY(location.getY())
+                .setPosZ(location.getZ())
+                .setRespawnReason("")
+                .setTimestamp(builder.currentTimestamp())
+                .build());
     }
 
     // ═══════════════════════════════════════
@@ -197,16 +173,12 @@ public class PlayerBehaviorListener implements Listener {
         var player = event.getPlayer();
         var builder = plugin.getProtoBuilder();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setGameModeChange(MatrixTelemetryProto.GameModeChangeEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(player))
-                                .setPlayerName(player.getName())
-                                .setOldGameMode(player.getGameMode().name())
-                                .setNewGameMode(event.getNewGameMode().name())
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
-        );
+        plugin.getEventBuffer().addGameModeChange(MatrixTelemetryProto.GameModeChangeEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(player))
+                .setPlayerName(player.getName())
+                .setOldGameMode(player.getGameMode().name())
+                .setNewGameMode(event.getNewGameMode().name())
+                .setTimestamp(builder.currentTimestamp())
+                .build());
     }
 }

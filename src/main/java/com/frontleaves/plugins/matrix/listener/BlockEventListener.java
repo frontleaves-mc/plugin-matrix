@@ -43,20 +43,18 @@ public class BlockEventListener implements Listener {
                 ? itemStack.getType().name()
                 : "AIR";
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setBlockBreak(MatrixTelemetryProto.BlockBreakEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(player))
-                                .setPlayerName(player.getName())
-                                .setMaterial(block.getType().name())
-                                .setWorldName(block.getWorld().getName())
-                                .setX(block.getX())
-                                .setY(block.getY())
-                                .setZ(block.getZ())
-                                .setIsInstaBreak(false)
-                                .setToolUsed(toolUsed)
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
+        plugin.getEventBuffer().addBlockBreak(
+                MatrixTelemetryProto.BlockBreakEvent.newBuilder()
+                        .setPlayerUuid(builder.uuid(player))
+                        .setPlayerName(player.getName())
+                        .setMaterial(block.getType().name())
+                        .setWorldName(block.getWorld().getName())
+                        .setX(block.getX())
+                        .setY(block.getY())
+                        .setZ(block.getZ())
+                        .setIsInstaBreak(false)
+                        .setToolUsed(toolUsed)
+                        .setTimestamp(builder.currentTimestamp())
                         .build()
         );
     }
@@ -73,20 +71,18 @@ public class BlockEventListener implements Listener {
         Block block = event.getBlockPlaced();
         ProtoBuilder builder = plugin.getProtoBuilder();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setBlockPlace(MatrixTelemetryProto.BlockPlaceEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(player))
-                                .setPlayerName(player.getName())
-                                .setMaterial(block.getType().name())
-                                .setWorldName(block.getWorld().getName())
-                                .setX(block.getX())
-                                .setY(block.getY())
-                                .setZ(block.getZ())
-                                .setHand(event.getHand().name())
-                                .setReplaced(event.getBlockReplacedState().getType().name())
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
+        plugin.getEventBuffer().addBlockPlace(
+                MatrixTelemetryProto.BlockPlaceEvent.newBuilder()
+                        .setPlayerUuid(builder.uuid(player))
+                        .setPlayerName(player.getName())
+                        .setMaterial(block.getType().name())
+                        .setWorldName(block.getWorld().getName())
+                        .setX(block.getX())
+                        .setY(block.getY())
+                        .setZ(block.getZ())
+                        .setHand(event.getHand().name())
+                        .setReplaced(event.getBlockReplacedState().getType().name())
+                        .setTimestamp(builder.currentTimestamp())
                         .build()
         );
     }

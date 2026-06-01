@@ -36,19 +36,16 @@ public class ItemEventListener implements Listener {
         ItemStack itemStack = event.getItemDrop().getItemStack();
         ProtoBuilder builder = plugin.getProtoBuilder();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setItemDrop(MatrixTelemetryProto.ItemDropEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(player))
-                                .setPlayerName(player.getName())
-                                .setMaterial(itemStack.getType().name())
-                                .setAmount(itemStack.getAmount())
-                                .setPosX(player.getLocation().getX())
-                                .setPosY(player.getLocation().getY())
-                                .setPosZ(player.getLocation().getZ())
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
+        plugin.getEventBuffer().addItemDrop(MatrixTelemetryProto.ItemDropEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(player))
+                .setPlayerName(player.getName())
+                .setMaterial(itemStack.getType().name())
+                .setAmount(itemStack.getAmount())
+                .setPosX(player.getLocation().getX())
+                .setPosY(player.getLocation().getY())
+                .setPosZ(player.getLocation().getZ())
+                .setTimestamp(builder.currentTimestamp())
+                .build()
         );
     }
 
@@ -66,16 +63,13 @@ public class ItemEventListener implements Listener {
         ItemStack itemStack = event.getItem().getItemStack();
         ProtoBuilder builder = plugin.getProtoBuilder();
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setItemPickup(MatrixTelemetryProto.ItemPickupEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(player))
-                                .setPlayerName(player.getName())
-                                .setMaterial(itemStack.getType().name())
-                                .setAmount(itemStack.getAmount())
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
+        plugin.getEventBuffer().addItemPickup(MatrixTelemetryProto.ItemPickupEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(player))
+                .setPlayerName(player.getName())
+                .setMaterial(itemStack.getType().name())
+                .setAmount(itemStack.getAmount())
+                .setTimestamp(builder.currentTimestamp())
+                .build()
         );
     }
 
@@ -94,19 +88,16 @@ public class ItemEventListener implements Listener {
         String itemType = (currentItem != null) ? currentItem.getType().name() : "";
         int itemAmount = (currentItem != null) ? currentItem.getAmount() : 0;
 
-        plugin.getStreamHandler().sendMessage(
-                builder.newRequest()
-                        .setInventoryAction(MatrixTelemetryProto.InventoryActionEvent.newBuilder()
-                                .setPlayerUuid(builder.uuid(player))
-                                .setPlayerName(player.getName())
-                                .setActionType(event.getAction().name())
-                                .setWindowType(event.getView().getType().name())
-                                .setSlot(event.getRawSlot())
-                                .setItemType(itemType)
-                                .setItemAmount(itemAmount)
-                                .setTimestamp(builder.currentTimestamp())
-                                .build())
-                        .build()
+        plugin.getEventBuffer().addInventoryAction(MatrixTelemetryProto.InventoryActionEvent.newBuilder()
+                .setPlayerUuid(builder.uuid(player))
+                .setPlayerName(player.getName())
+                .setActionType(event.getAction().name())
+                .setWindowType(event.getView().getType().name())
+                .setSlot(event.getRawSlot())
+                .setItemType(itemType)
+                .setItemAmount(itemAmount)
+                .setTimestamp(builder.currentTimestamp())
+                .build()
         );
     }
 }

@@ -29,6 +29,19 @@ public final class ProtoBuilder {
     }
 
     /**
+     * 创建带 serverName、tickNumber 和 timestamp 的请求构建器。
+     *
+     * @param tickNumber tick 序号
+     * @return 已设置 serverName、tickNumber 和 timestamp 的请求构建器
+     */
+    public MatrixTelemetryProto.MatrixTelemetryRequest.Builder newTickRequest(long tickNumber) {
+        return MatrixTelemetryProto.MatrixTelemetryRequest.newBuilder()
+                .setServerName(serverName)
+                .setTickNumber(tickNumber)
+                .setTimestamp(System.currentTimeMillis());
+    }
+
+    /**
      * 获取当前时间戳（毫秒级 Unix 时间戳）。
      *
      * @return 当前时间戳

@@ -10,6 +10,7 @@ import com.frontleaves.plugins.matrix.listener.ItemEventListener;
 import com.frontleaves.plugins.matrix.listener.PlayerBehaviorListener;
 import com.frontleaves.plugins.matrix.listener.PlayerConnectionListener;
 import com.frontleaves.plugins.matrix.util.ProtoBuilder;
+import com.frontleaves.plugins.matrix.util.TelemetryEventBuffer;
 import com.frontleaves.plugins.matrix.grpc.generated.MatrixTelemetryProto;
 import com.frontleaves.plugins.matrix.grpc.generated.MatrixTelemetryServiceGrpc;
 import io.grpc.ManagedChannel;
@@ -20,6 +21,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 /**
@@ -37,6 +39,8 @@ public final class MatrixTelemetryPlugin extends JavaPlugin {
     private String serverName;
     private volatile boolean channelReady = true;
     private ProtoBuilder protoBuilder;
+    private final TelemetryEventBuffer eventBuffer = new TelemetryEventBuffer();
+    private final AtomicLong tickCounter = new AtomicLong(0);
 
     @Override
     public void onEnable() {
@@ -82,9 +86,12 @@ public final class MatrixTelemetryPlugin extends JavaPlugin {
             if (!channelReady) {
                 return;
             }
+            var builder = protoBuilder.newTickRequest(tickCounter.getAndIncrement());
             for (var player : Bukkit.getOnlinePlayers()) {
-                streamHandler.sendMessage(this.buildTelemetryTick(player));
+                builder.addTelemetryTicks(this.buildTelemetryTickProto(player));
             }
+            eventBuffer.drainTo(builder);
+            streamHandler.sendMessage(builder.build());
         }, tickInterval, tickInterval);
 
         // 监控通道连接状态
@@ -125,6 +132,11 @@ public final class MatrixTelemetryPlugin extends JavaPlugin {
         }
 
         if (streamHandler != null) {
+            if (protoBuilder != null && !eventBuffer.isEmpty()) {
+                var builder = protoBuilder.newTickRequest(tickCounter.getAndIncrement());
+                eventBuffer.drainTo(builder);
+                streamHandler.sendMessage(builder.build());
+            }
             streamHandler.shutdown();
         }
 
@@ -172,17 +184,26 @@ public final class MatrixTelemetryPlugin extends JavaPlugin {
         return protoBuilder;
     }
 
+    /**
+     * 获取事件缓冲区实例。
+     *
+     * @return TelemetryEventBuffer 实例
+     */
+    public TelemetryEventBuffer getEventBuffer() {
+        return eventBuffer;
+    }
+
     // ═══════════════════════════════════════
     //  遥测数据构建
     // ═══════════════════════════════════════
 
     /**
-     * 为指定玩家构建完整的 TelemetryTick 消息。
+     * 为指定玩家构建 TelemetryTick 消息。
      *
      * @param player 目标玩家
-     * @return 包装好的 MatrixTelemetryRequest
+     * @return TelemetryTick 消息
      */
-    private MatrixTelemetryProto.MatrixTelemetryRequest buildTelemetryTick(Player player) {
+    private MatrixTelemetryProto.TelemetryTick buildTelemetryTickProto(Player player) {
         var location = player.getLocation();
         var velocity = player.getVelocity();
         var world = player.getWorld();
@@ -234,11 +255,6 @@ public final class MatrixTelemetryPlugin extends JavaPlugin {
                 .setTickTime(world.getFullTime())
                 .setTimestamp(System.currentTimeMillis())
                 .build();
-
-        // 包装为请求
-        return MatrixTelemetryProto.MatrixTelemetryRequest.newBuilder()
-                .setServerName(serverName)
-                .setTelemetryTick(tick)
-                .build();
+        return tick;
     }
 }
